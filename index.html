@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OHLC Trade Assistant</title>
+
+    <style>
+        body {
+            background:#050505;
+            font-family: Arial, sans-serif;
+            color:#f5f5f5;
+        }
+
+        /* ===== TOP BAR ===== */
+        .top-bar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+        }
+
+        .new-trade-btn {
+            background: transparent;
+            border: 1px solid #666;
+            color: #f5f5f5;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .new-trade-btn:hover {
+            background:#111;
+            border-color:#999;
+        }
+
+        /* ===== MAIN BOX ===== */
+        .box {
+            max-width:600px;
+            margin:80px auto;
+            padding:35px;
+            background:#0b0b0b;
+            border-radius:18px;
+            box-shadow:0 0 80px rgba(0,0,0,0.8);
+        }
+
+        h1 {
+            text-align:center;
+            margin-bottom:35px;
+            font-weight:500;
+            letter-spacing:0.5px;
+        }
+
+        input, select, button {
+            width:100%;
+            padding:14px;
+            margin-bottom:16px;
+            border:none;
+            border-radius:10px;
+            background:#111;
+            color:white;
+            font-size:14px;
+        }
+
+        select {
+            appearance:none;
+        }
+
+        button.analyze {
+            background:#f5f5f5;
+            color:#050505;
+            font-weight:600;
+            cursor:pointer;
+            transition:0.2s;
+        }
+
+        button.analyze:hover {
+            opacity:0.9;
+        }
+
+        /* ===== STRICTNESS ===== */
+        .strictness-wrapper {
+            margin-bottom:24px;
+        }
+
+        .strictness-label {
+            display:flex;
+            justify-content:space-between;
+            font-size:12px;
+            opacity:0.7;
+        }
+
+        .strictness-bar-bg {
+            height:12px;
+            background:#111;
+            border-radius:10px;
+            overflow:hidden;
+            margin-top:8px;
+        }
+
+        .strictness-bar-fill {
+            height:100%;
+            width:0%;
+            background:#f5f5f5;
+            transition: width 0.3s ease;
+        }
+
+        /* ===== RESULT ===== */
+        .result {
+            margin-top:30px;
+            padding:18px;
+            border-radius:12px;
+            background:#080808;
+            font-size:14px;
+        }
+
+        .take {
+            border-left:4px solid #f5f5f5;
+        }
+
+        .no {
+            border-left:4px solid #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NEW TRADE BUTTON -->
+<div class="top-bar">
+    <form method="GET">
+        <button class="new-trade-btn">New Trade</button>
+    </form>
+</div>
+
+<div class="box">
+
+    <h1>OHLC Trade Assistant</h1>
+
+    <form method="POST">
+
+        <input name="symbol" placeholder="BTC-USD / ETH-USD / AAPL" required>
+
+        <select name="timeframe">
+            <option value="1m">1m</option>
+            <option value="5m">5m</option>
+            <option value="15m" selected>15m</option>
+            <option value="1h">1h</option>
+        </select>
+
+        <input name="balance" type="number" placeholder="Account Balance" required>
+        <input name="risk" type="number" placeholder="Risk %" value="1" required>
+
+        <!-- STRICTNESS -->
+        <div class="strictness-wrapper">
+            <div class="strictness-label">
+                <span>Bot Strictness</span>
+                <span id="strictnessValue">{{ strictness }}%</span>
+            </div>
+
+            <input
+                type="range"
+                name="strictness"
+                min="0"
+                max="100"
+                value="{{ strictness }}"
+                id="strictnessSlider"
+            >
+
+            <div class="strictness-bar-bg">
+                <div
+                    class="strictness-bar-fill"
+                    data-width="{{ strictness }}"
+                    id="strictnessBar">
+                </div>
+            </div>
+        </div>
+
+        <button class="analyze">CHECK MARKET</button>
+    </form>
+
+    {% if result %}
+    <div class="result {{ 'take' if result.decision == 'TAKE TRADE' else 'no' }}">
+        <b>{{ result.decision }}</b><br><br>
+
+        {% if result.decision == "TAKE TRADE" %}
+            Side: {{ result.side }}<br>
+            Entry: {{ result.entry }}<br>
+            Stop: {{ result.stop }}<br>
+            Target: {{ result.target }}<br>
+            RR: {{ result.rr }}<br>
+            Leverage: {{ result.leverage }}x
+        {% else %}
+            Reason: {{ result.reason }}
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    const slider = document.getElementById("strictnessSlider");
+    const bar = document.getElementById("strictnessBar");
+    const label = document.getElementById("strictnessValue");
+
+    function updateStrictness(value) {
+        bar.style.width = value + "%";
+        label.innerText = value + "%";
+    }
+
+    updateStrictness(bar.dataset.width);
+
+    slider.addEventListener("input", () => {
+        updateStrictness(slider.value);
+    });
+</script>
+
+</body>
+</html>
